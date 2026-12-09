@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aaron Paper — Edit Checklist</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-header: #162032;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --warn: #fbbf24;
+      --done-opacity: 0.48;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --card-header: #f1f5f9;
+        --border: #cbd5e1;
+        --fg: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --accent-bg: rgba(2, 132, 199, 0.10);
+        --warn: #b45309;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .top { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    h1 { margin: 0; font-size: 18px; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-header);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .prog-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .bar-bg { height: 8px; background: var(--card-header); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .search {
+      margin-left: auto;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 12px;
+      min-width: 190px;
+    }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav a {
+      text-decoration: none;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+    .nav a:hover { border-color: var(--accent); }
+    .sec-head {
+      padding: 11px 16px;
+      background: var(--card-header);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sec-head h2 { margin: 0; font-size: 15px; }
+    .sec-head .cnt { font-size: 12px; color: var(--muted); }
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .item:first-child { border-top: none; }
+    .item.done { opacity: var(--done-opacity); }
+    .item.done .strike { text-decoration: line-through; }
+    .item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      text-decoration: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .link-chip:hover { border-color: var(--accent); text-decoration: underline; }
+    .pdf-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card-header);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+    .pdf-chip:hover { color: var(--fg); border-color: var(--accent); }
+    .tag-warn {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warn);
+      border: 1px solid var(--warn);
+    }
+    .quote { font-size: 13px; color: var(--muted); font-style: italic; margin: 0; }
+    .note, .action { font-size: 13px; margin: 0; }
+    .lbl { font-weight: 600; color: var(--muted); }
+    .lbl-act { font-weight: 600; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel top">
+      <div class="top-row">
+        <div>
+          <h1>Aaron Paper — Interactive Edit Checklist</h1>
+          <p class="sub">Click any file link to open directly to that line in VS Code. Checkboxes auto-save in your browser.</p>
+        </div>
+        <div class="btns">
+          <button id="copyMdBtn" type="button">Copy Markdown</button>
+          <button id="resetBtn" type="button">Reset All</button>
+        </div>
+      </div>
+      <div>
+        <div class="prog-meta">
+          <span id="progText">0 / 0 completed</span>
+          <span id="progPct">0%</span>
+        </div>
+        <div class="bar-bg"><div id="progBar" class="bar-fill"></div></div>
+      </div>
+      <div class="filters">
+        <button data-f="all" class="fbtn" type="button"></button>
+        <button data-f="todo" class="fbtn" type="button"></button>
+        <button data-f="done" class="fbtn" type="button"></button>
+        <button data-f="unclear" class="fbtn" type="button"></button>
+        <button data-f="captions" class="fbtn" type="button"></button>
+        <input id="search" class="search" type="search" placeholder="Search checklist..." />
+      </div>
+    </div>
+
+    <div id="nav" class="nav"></div>
+    <div id="root" style="display:flex;flex-direction:column;gap:16px;"></div>
+  </div>
+
+  <script>
+    const REPO = "c:/Users/jonma/code-stuff/github/jonmatthis/aaron-dissertation";
+    const PDF = "paper_09_16_26-1_jon_notes.pdf";
+
+    const SECTIONS = [
+      {
+        id: "intro", title: "1. Introduction", file: "elife/introduction.typ",
+        items: [
+          { id: "p1-l4", page: 1, loc: "p. 1, L4–5", path: "elife/introduction.typ", line: 3, quote: "Motion capture provides detailed quantitative measurements...", note: "Yellow highlight + red underline sweeping into red loop next to Introduction.", action: "Review/polish opening hook sentence (same mark on p. 2 L41)." },
+          { id: "p1-l7", page: 1, loc: "p. 1, L7", path: "elife/introduction.typ", line: 3, quote: "...accessibility, ease of use, and cost", note: "Red $ written over 'cost'.", action: "Review/emphasize cost framing." },
+          { id: "p1-l10", page: 1, loc: "p. 1, L10", path: "elife/introduction.typ", line: 4, quote: "...technical expertise requirements can limit translation...", note: "Red slash through 'can' and red 's' on 'limit'.", action: "Remove hedging 'can' → 'requirements limit translation' (subject is plural)." },
+          { id: "p1-l15", page: 1, loc: "p. 1, L15", path: "elife/introduction.typ", line: 8, quote: "...extraction of kinematic data from video without physical markers", note: "Red 'Raw' inserted above 'video'.", action: "Change to 'from raw video without physical markers'." },
+          { id: "p1-l25", page: 1, loc: "p. 1, L25", path: "elife/introduction.typ", line: 10, quote: "OpenPose (Cao et al., 2019)", note: "Red 5-pointed star in left margin.", action: "Check/revisit the OpenPose mention or paragraph." },
+          { id: "p1-l27", page: 1, loc: "p. 1, L27", path: "elife/introduction.typ", line: 10, quote: "...modern markerless motion capture (Nagorny et al., 2025)", note: "Red 'eg' inserted before Nagorny.", action: "Change to '(e.g., Nagorny et al., 2025)'." },
+          { id: "p1-l31", page: 1, loc: "p. 1, L31", path: "elife/introduction.typ", line: 14, quote: "Modern systems might now be better described...", note: "Red 'MMC' inserted between 'Modern' and 'systems'.", action: "Clarify to 'Modern markerless motion capture systems' (or define & use 'MMC')." },
+          { id: "p1-l33", page: 1, loc: "p. 1, L33", path: "elife/introduction.typ", line: 14, quote: "For example, Theia3D (Kingston, ON, Canada)...", note: "Red 'Prop. eg' above 'example, Theia3D'.", action: "Explicitly introduce Theia3D as a proprietary example." },
+          { id: "p1-l37", page: 1, loc: "p. 1, L37", path: "elife/introduction.typ", line: 14, quote: "Reusable open-source platforms such as Pose2Sim...", note: "'Reusable' circled in red with '?'.", action: "Reconsider or replace 'Reusable'." },
+          { id: "p2-l41", page: 2, loc: "p. 2, L41", path: "elife/introduction.typ", line: 16, quote: "This flexibility, however, adds complexity to validation.", note: "Red brackets around sentence + red loop above it; small red marginal mark near 'at each / stage' (L41–42).", action: "Rework transition sentence (currently repeats heading on p. 1 L30)." },
+          { id: "p2-l44", page: 2, loc: "p. 2, L44–46", path: "elife/introduction.typ", line: 16, quote: "...reflecting their training data and anatomical representations...", note: "Red 'COCO' underlined in left margin.", action: "Mention COCO / general-purpose keypoint datasets as an example." },
+          { id: "p2-l53", page: 2, loc: "p. 2, L53", path: "elife/introduction.typ", line: 23, quote: "Here, we validate and characterize FreeMoCap (Matthis et al., 2026)...", note: "Red 'the' before FreeMoCap and 'software' after FreeMoCap.", action: "Change to 'the FreeMoCap software (Matthis et al., 2026)'." },
+          { id: "p2-l60", page: 2, loc: "p. 2, L60–61", path: "elife/introduction.typ", line: 25, quote: "Prior studies have validated FreeMoCap... Darici et al. / Minogue et al. / Núñez-Lisboa et al.", note: "Red '#’s' underlined in left margin.", action: "Add quantitative numbers/metrics from these prior studies." },
+          { id: "p2-l65", page: 2, loc: "p. 2, L65", path: "elife/introduction.typ", line: 25, quote: "Each of these studies used MediaPipe for pose estimation...", note: "'MediaPipe' circled in red with '???'.", action: "Verify all three studies used MediaPipe and/or note which version." },
+          { id: "p2-l71", page: 2, loc: "p. 2, L71", path: "elife/introduction.typ", line: 27, quote: "...Modified Clinical Test of Sensory Interaction on Balance (CTSIB-M).", note: "Red 'cite' after '(CTSIB-M).'.", action: "Add CTSIB-M citation here." },
+          { id: "p2-l76", page: 2, loc: "p. 2, L76", path: "elife/introduction.typ", line: 27, quote: "...meaningful gait and balance measurements.", note: "Red 'Version' underlined at end of Intro.", action: "State FreeMoCap version (v1.7.4) here in the Intro (connects to methods.typ:133)." }
+        ]
+      },
+      {
+        id: "results", title: "2. Results", file: "elife/results.typ",
+        items: [
+          { id: "p2-l84", page: 2, loc: "p. 2, L84", path: "elife/results.typ", line: 10, quote: "...was treated as an interchangeable module. Each trial...", note: "Red caret between 'module.' and 'Each' with 'fig #:...'.", action: "Insert a figure reference (e.g., Figure 10 / Figure 1B)." },
+          { id: "p3-l87", page: 3, loc: "p. 3, L87", path: "elife/results.typ", line: 10, quote: "Each trial therefore yielded three sets of 3D markerless data...", note: "'Each trial' circled in red.", action: "Already reworded in results.typ:10 — verify you're happy with the updated phrasing." },
+          { id: "p3-fig1a", page: 3, loc: "p. 3, Fig 1A", path: "elife/results.typ", line: 13, extraPath: "elife/figures/elife_methods_2.png", quote: "A. Simultaneous data acquisition of validation tasks / Marker-based system (Qualisys)", note: "Red X over 'Simultaneous' extending toward Qualisys label.", action: "Review/fix Panel A title or Qualisys label/graphic." },
+          { id: "p3-fig1b", page: 3, loc: "p. 3, Fig 1B", path: "elife/results.typ", line: 13, extraPath: "elife/figures/elife_methods_2.png", quote: "Markerless Reconstructions", note: "Red 'Partial ??' underlined above label.", action: "Fix the 3 markerless stick-figure icons — they are missing heads compared to the reference skeleton." },
+          { id: "p3-fig1c", page: 3, loc: "p. 3, Fig 1C", path: "elife/results.typ", line: 13, extraPath: "elife/figures/elife_methods_2.png", quote: "Task: Walking at increasing speeds", note: "Red 'tredmill' (treadmill) written across label.", action: "Explicitly indicate treadmill walking in Panel C." },
+          { id: "p3-cap1", page: 3, loc: "p. 3, L89–99", path: "elife/results.typ", line: 14, quote: "Figure 1 caption", note: "Large red brackets wrapping entire caption.", action: "Review, tighten, or reformat Figure 1 caption.", caption: true },
+          { id: "p5-cap3", page: 5, loc: "p. 5, L119–123", path: "elife/results.typ", line: 39, quote: "Figure 3 caption", note: "Large red brackets wrapping entire caption.", action: "Review, tighten, or reformat Figure 3 caption.", caption: true },
+          { id: "p6-tbl1", page: 6, loc: "p. 6, L137–140", path: "elife/tables/gait/joint_angle_rmse_table.typ", line: 59, quote: "Table 1 — Ankle Dorsi/Plantar", note: "Red circle/box around 'Ankle Dorsi/Plantar'.", action: "Fix awkward two-line wrap ('Ankle Dorsi/' + 'Plantar')." },
+          { id: "p7-l169", page: 7, loc: "p. 7, L169", path: "elife/results.typ", line: 87, quote: "...showed minimal bias and excellent agreement...", note: "Red '#’s' above 'bias' and caret + '(?)' after 'excellent'.", action: "Report actual bias numbers inline and verify/qualify 'excellent' (currently 'generally excellent' in results.typ)." },
+          { id: "p9-cap5", page: 9, loc: "p. 9, L202–205", path: "elife/results.typ", line: 95, quote: "Figure 5 caption", note: "Large red brackets wrapping entire caption.", action: "Review, tighten, or reformat Figure 5 caption.", caption: true },
+          { id: "p9-l206", page: 9, loc: "p. 9, L206", path: "elife/results.typ", line: 99, quote: "Balance: Analyzing postural stability using center of mass", note: "'Balance:' circled in red.", action: "Check heading prefix/style or spacing after Figure 5 caption." },
+          { id: "p10-fig6", page: 10, loc: "p. 10, Fig 6", path: "elife/results.typ", line: 105, extraPath: "elife/figures/balance/com_xy_plane.png", quote: "Column headers: EO / Solid, EC / Solid, EO / Foam, EC / Foam", note: "All four 'EO' and 'EC' abbreviations circled in red.", action: "Spell out 'Eyes Open' and 'Eyes Closed' in Figure 6 column headers." },
+          { id: "p10-cap6", page: 10, loc: "p. 10, L216–221", path: "elife/results.typ", line: 106, quote: "Figure 6 caption", note: "Large red brackets wrapping entire caption.", action: "Review, tighten, or reformat Figure 6 caption.", caption: true },
+          { id: "p11-l239", page: 11, loc: "p. 11, L239–241", path: "elife/results.typ", line: 132, quote: "We further examined... agreement, defined as... and sensitivity, defined as...", note: "Red wavy underlines under 'agreement' and 'sensitivity'; red stroke/slash over 'further'.", action: "Italicize/bold defined terms 'agreement' and 'sensitivity', and check/trim 'further'." },
+          { id: "p12-l242", page: 12, loc: "p. 12, L242", path: "elife/results.typ", line: 132, quote: "The sensory perturbations were comprised of:...", note: "Big red X over 'comprised'.", action: "Fix grammar: 'were comprised of' → 'consisted of' or 'comprised'." },
+          { id: "p12-cap8", page: 12, loc: "p. 12, L247–256", path: "elife/results.typ", line: 136, quote: "Figure 8 caption", note: "Large red brackets wrapping entire caption + small underlines under 'sensitivity', 'center', 'path length' (L247).", action: "Review, tighten, or reformat Figure 8 caption.", caption: true },
+          { id: "p13-l263", page: 13, loc: "p. 13, L263–265", path: "elife/results.typ", line: 141, quote: "Appendix 2 references & start of 'MediaPipe also reproduced the condition-induced changes...'", note: "Top-left margin reads 'Needs explain' preceded by a short word ('For...' / 'Foe...') and red '(' before MediaPipe.", action: "Clarify/explain the condition-induced sensitivity transition or Appendix 2 plots.", unclear: true },
+          { id: "p13-l274", page: 13, loc: "p. 13, L274–275", path: "elife/results.typ", line: 143, extraPath: "elife/figures/balance/com_velocity_violin.png", quote: "3D COM velocity distributions ... (Figure 8—figure supplement 1)", note: "Circled in red with 'upgrade' and arrow in left margin.", action: "Promote Figure 8—figure supplement 1 to a main figure." },
+          { id: "p14-ph", page: 14, loc: "p. 14, L295–296", path: "elife/results.typ", line: 169, quote: "[PLACEHOLDER: Maybe a video of all 3 fmc skeletons in their original alignment conditions?...]", note: "Existing printed placeholder in draft.", action: "Add the video supplement or remove the placeholder." }
+        ]
+      },
+      {
+        id: "discussion", title: "3. Discussion", file: "elife/discussion.typ",
+        items: [
+          { id: "p14-l305", page: 14, loc: "p. 14, L305–310", path: "elife/discussion.typ", line: 9, quote: "'below 5°' + 'Sagittal joint angle errors also fall within the 2-5° range...'", note: "'below 5°' circled + bracket around L307–310 with upward arrow + 'Bury the lede!!'.", action: "Lead with the headline 2–5° clinical acceptability finding." },
+          { id: "p15-l316", page: 15, loc: "p. 15, L316–319", path: "elife/discussion.typ", line: 11, quote: "30 Hz / 33 ms swing-duration limitation & higher framerate cameras", note: "Red right-margin bracket with 'Pipeline ag. to fps.'.", action: "Explicitly state that the FreeMoCap pipeline is agnostic to camera framerate (fps)." },
+          { id: "p15-l349", page: 15, loc: "p. 15, L349", path: "elife/discussion.typ", line: 27, quote: "End of MediaPipe One-Euro filter paragraph", note: "Red 'future work...'.", action: "Note future work (e.g., testing temporal/One-Euro filtering with RTMPose & ViTPose)." },
+          { id: "p16-l366", page: 16, loc: "p. 16, L366–369", path: "elife/discussion.typ", line: 35, quote: "For example, MediaPipe's sensitivity to small changes in balance may reflect its use of adaptive temporal smoothing...", note: "Red right-margin brace with 'Redundant?'.", action: "Trim or consolidate with the MediaPipe smoothing paragraph on p. 15." },
+          { id: "p16-l377", page: 16, loc: "p. 16, L377–382", path: "elife/discussion.typ", line: 41, quote: "...as walking speed increased, joint position and joint angle errors generally increased... at distal joints.", note: "Red right-margin note: 'Foot speed during walking speed' (or 'Fast speed...').", action: "Note that distal/foot velocities increase faster than walking speed." },
+          { id: "p16-l390", page: 16, loc: "p. 16, L390–391", path: "elife/discussion.typ", line: 47, quote: "Building richer profiles... / The present findings ^ suggest...", note: "Red 'show MMC is good....' with caret between 'findings' and 'suggest'; small red mark after 'performance'.", action: "Lead by noting the findings show low-cost MMC works well before pivoting to benchmarking profiles." },
+          { id: "p16-l398", page: 16, loc: "p. 16, L398–399", path: "elife/discussion.typ", line: 47, quote: "...we have released the validation pipeline... reproduced, modified, and extended.", note: "Red caret after 'extended.' with 'cite.'.", action: "Cite or link the released validation pipeline repo." },
+          { id: "p17-l406", page: 17, loc: "p. 17, L406", path: "elife/discussion.typ", line: 49, quote: "FreeMoCap is being developed to support this model...", note: "Red 'The' before FreeMoCap and 'SW' after FreeMoCap.", action: "Change to 'The FreeMoCap software is being developed to support this model...'." }
+        ]
+      },
+      {
+        id: "methods", title: "4. Materials and Methods", file: "elife/methods.typ",
+        items: [
+          { id: "p18-l454", page: 18, loc: "p. 18, L454–455", path: "elife/methods.typ", line: 19, quote: "Without proper synchronization, time lags between cameras can result in inaccurate 3D data.", note: "Red ')' + 'near st...' / 'mean st...' after '3D data.'.", action: "Check PDF p. 18 L454–455 to verify the intended sync clarification.", unclear: true },
+          { id: "p18-l456", page: 18, loc: "p. 18, L456", path: "elife/methods.typ", line: 22, quote: "In FreeMoCap, synchronous recording is handled primarily by SkellyCam...", note: "Red X over 'primarily'; upward arrow from 'SkellyCam' to 'Cite'.", action: "Delete 'primarily' and add a citation for SkellyCam." },
+          { id: "p18-l457", page: 18, loc: "p. 18, L457–458", path: "elife/methods.typ", line: 22, quote: "However, USB cameras may not be suitable for all research needs...", note: "Red X / strikethrough across 'However, USB cameras'.", action: "Reword transition without 'However, USB cameras'." },
+          { id: "p18-l465", page: 18, loc: "p. 18, L465–467", path: "elife/methods.typ", line: 24, quote: "Camera Calibration heading & opening sentence", note: "Red X over 'Ca' in 'Camera' + two-part red left-margin note.", action: "Check PDF p. 18 L465–467 directly.", unclear: true },
+          { id: "p19-cap11", page: 19, loc: "p. 19, L473–483", path: "elife/methods.typ", line: 30, quote: "Figure 11 caption", note: "Large red brackets wrapping entire caption.", action: "Review, tighten, or reformat Figure 11 caption.", caption: true },
+          { id: "p20-fig12a", page: 20, loc: "p. 20, Fig 12A", path: "elife/methods.typ", line: 39, extraPath: "elife/figures/methods/calibration_methods_elife.png", quote: "ChArUco calibration board photo", note: "Red arrow pointing at photo with 'Color?' and 'Use our docs?'.", action: "Improve contrast of blue ArUco IDs & red corners, or pull a cleaner image from FreeMoCap docs." },
+          { id: "p20-cap12", page: 20, loc: "p. 20, L496–501", path: "elife/methods.typ", line: 40, quote: "Figure 12 caption", note: "Large red brackets wrapping entire caption.", action: "Review, tighten, or reformat Figure 12 caption.", caption: true },
+          { id: "p20-l510", page: 20, loc: "p. 20, L510–511", path: "elife/methods.typ", line: 51, quote: "At the start of a recording, the ChArUco board may be placed flat on the floor... ground-plane calibration.", note: "Long red line through 'the ChArUco board' and under 'ground-plane calibration.'.", action: "Review/revise ground-plane calibration phrasing." },
+          { id: "p21-l534", page: 21, loc: "p. 21, L534", path: "elife/methods.typ", line: 65, quote: "...through SkellyTracker, its pose estimation management framework.", note: "Red 'Cite' underlined over SkellyTracker.", action: "Add a citation for SkellyTracker." },
+          { id: "p22-l562", page: 22, loc: "p. 22, L562", path: "elife/methods.typ", line: 80, quote: "...processed using SkellyForge, FreeMoCap's post-processing package.", note: "Red 'Cite' underlined over SkellyForge.", action: "Add a citation for SkellyForge." },
+          { id: "p23-cap15", page: 23, loc: "p. 23, L569–578", path: "elife/methods.typ", line: 88, quote: "Figure 15 caption", note: "Large red brackets wrapping entire caption + '?' at left (L576–578) + upward arrow to Figure 15.", action: "Review/tighten Figure 15 caption and verify match with diagram.", caption: true },
+          { id: "p23-l580", page: 23, loc: "p. 23, L580", path: "elife/methods.typ", line: 93, quote: "6 participants (5 male, 1 female) were recruited in this study.", note: "'(5 male, 1 female)' circled in red.", action: "Check/expand participant demographics (age, height, body mass, etc.)." },
+          { id: "p23-l583", page: 23, loc: "p. 23, L583 → L579", path: "elife/methods.typ", line: 95, quote: "Experimental Setup → Participants", note: "'Experimental Setup' circled with long red arrow sweeping up to right above 'Participants'.", action: "Move 'Experimental Setup' above 'Participants' or fix heading hierarchy." },
+          { id: "p25-l647", page: 25, loc: "p. 25, L647", path: "elife/methods.typ", line: 133, quote: "Synchronized videos were processed using the FreeMoCap pipeline (v1.7.4).", note: "'(v1.7.4)' circled with upward arrow.", action: "Surface FreeMoCap v1.7.4 earlier (connects to 'Version' on p. 2 L76)." },
+          { id: "p25-l649", page: 25, loc: "p. 25, L649–652", path: "elife/methods.typ", line: 133, quote: "rtmlib v0.0.14, easy_ViTPose, RTMDet, YOLOv8", note: "Red 'Cite!!' double-underlined in right margin.", action: "Add citations for rtmlib, easy_ViTPose, RTMDet, and YOLOv8." },
+          { id: "p26-l686", page: 26, loc: "p. 26, L686–688", path: "elife/methods.typ", line: 145, quote: "...visually compared with the default solution. This decision was made using the markerless data alone...", note: "Two-word red exclamation in right margin ('Cover ...!' / 'Careful ...!').", action: "Review framing/justification of visual outlier rejection in PDF p. 26.", unclear: true }
+        ]
+      },
+      {
+        id: "appendices", title: "5. Appendices", file: "elife/appendices.typ & appendix_practical.typ",
+        items: [
+          { id: "p45-l1222", page: 45, loc: "p. 45, L1222–1231", path: "elife/appendices.typ", line: 117, quote: "MEDIAPIPE_TRACKER_POSTHOC_PRESET code block", note: "Large red 'Ref above' underlined.", action: "Cross-reference this MediaPipe config / Appendix 3 from the main text." },
+          { id: "p45-l1235", page: 45, loc: "p. 45, L1235", path: "elife/appendices.typ", line: 128, quote: "`static_image_mode = True`or", note: "Bonus typo spotted (renders as 'Trueor').", action: "Add space before 'or'." },
+          { id: "p46-tbl1", page: 46, loc: "p. 46, L1239–1251", path: "elife/appendices.typ", line: 131, quote: "Appendix 3–table 1", note: "Large red arc on left with 'Ugly & unclear'.", action: "Reformat table: fix stretched full-justification in cells, column widths & hyphenation, clarify labels." },
+          { id: "p46-l1256", page: 46, loc: "p. 46, L1256–1258", path: "elife/appendix_practical.typ", line: 10, quote: "In any validation study of a markerless system (this one included) the reported metrics of accuracy are not fixed properties of the software package or system.", note: "Red right-margin brace with 'Ref above!!!'.", action: "Cross-reference Appendix 4 and/or echo this bold takeaway prominently in the main text." }
+        ]
+      }
+    ];
+
+    const KEY = "aaron_paper_edit_checklist_v1";
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+    let filter = "all";
+    let q = "";
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+    function vscodeUrl(relPath, line) { return `vscode://file/${REPO}/${relPath}${line ? ":" + line : ""}`; }
+    function shortName(relPath, line) {
+      const base = relPath.split("/").pop();
+      return line ? `${base}:${line}` : base;
+    }
+
+    function match(i) {
+      const done = !!state[i.id];
+      if (filter === "todo" && done) return false;
+      if (filter === "done" && !done) return false;
+      if (filter === "unclear" && !i.unclear) return false;
+      if (filter === "captions" && !i.caption) return false;
+      if (q && !`${i.loc} ${i.path} ${i.quote} ${i.note} ${i.action}`.toLowerCase().includes(q)) return false;
+      return true;
+    }
+
+    function render() {
+      const all = SECTIONS.flatMap(s => s.items);
+      const done = all.filter(i => state[i.id]).length;
+      const pct = Math.round((done / all.length) * 100);
+      document.getElementById("progText").textContent = `${done} / ${all.length} completed`;
+      document.getElementById("progPct").textContent = `${pct}%`;
+      document.getElementById("progBar").style.width = `${pct}%`;
+
+      const labels = {
+        all: `All (${all.length})`,
+        todo: `Remaining (${all.length - done})`,
+        done: `Done (${done})`,
+        unclear: `Partially legible (${all.filter(i => i.unclear).length})`,
+        captions: `Bracketed captions (${all.filter(i => i.caption).length})`
+      };
+      document.querySelectorAll(".fbtn").forEach(b => {
+        b.textContent = labels[b.dataset.f];
+        b.classList.toggle("active", b.dataset.f === filter);
+      });
+
+      const nav = document.getElementById("nav");
+      nav.innerHTML = "";
+      SECTIONS.forEach(s => {
+        const d = s.items.filter(i => state[i.id]).length;
+        const a = document.createElement("a");
+        a.href = `#sec-${s.id}`;
+        a.textContent = `${s.title} (${d}/${s.items.length})`;
+        nav.appendChild(a);
+      });
+
+      const root = document.getElementById("root");
+      root.innerHTML = "";
+      SECTIONS.forEach(s => {
+        const vis = s.items.filter(match);
+        if (!vis.length) return;
+        const d = s.items.filter(i => state[i.id]).length;
+        const sec = document.createElement("section");
+        sec.id = `sec-${s.id}`;
+        sec.className = "panel";
+        sec.innerHTML = `<div class="sec-head"><h2>${s.title}</h2><span class="cnt">${d} / ${s.items.length} done</span></div>`;
+        const list = document.createElement("div");
+
+        vis.forEach(i => {
+          const isDone = !!state[i.id];
+          const row = document.createElement("div");
+          row.className = `item${isDone ? " done" : ""}`;
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = isDone;
+          cb.addEventListener("change", () => { state[i.id] = cb.checked; save(); render(); });
+
+          const body = document.createElement("div");
+          body.className = "body";
+
+          const extraLink = i.extraPath
+            ? `<a class="link-chip" href="${vscodeUrl(i.extraPath)}" title="Open figure in VS Code">${shortName(i.extraPath)}</a>`
+            : "";
+          const warnTag = i.unclear ? `<span class="tag-warn">partially legible</span>` : "";
+
+          body.innerHTML = `
+            <div class="meta">
+              <a class="link-chip strike" href="${vscodeUrl(i.path, i.line)}" title="Open ${i.path} line ${i.line} in VS Code">${shortName(i.path, i.line)}</a>
+              ${extraLink}
+              <a class="pdf-chip" href="${PDF}#page=${i.page}" target="_blank" title="Open annotated PDF to page ${i.page}">${i.loc}</a>
+              ${warnTag}
+            </div>
+            <p class="quote strike">“${i.quote}”</p>
+            <p class="note"><span class="lbl">Note:</span> ${i.note}</p>
+            <p class="action"><span class="lbl-act">Action:</span> ${i.action}</p>
+          `;
+
+          row.appendChild(cb);
+          row.appendChild(body);
+          list.appendChild(row);
+        });
+
+        sec.appendChild(list);
+        root.appendChild(sec);
+      });
+    }
+
+    document.querySelectorAll(".fbtn").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f; render(); }));
+    document.getElementById("search").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+    document.getElementById("resetBtn").addEventListener("click", () => { state = {}; save(); render(); });
+    document.getElementById("copyMdBtn").addEventListener("click", async () => {
+      const lines = ["# Aaron Paper — Edit Checklist", ""];
+      SECTIONS.forEach(s => {
+        lines.push(`## ${s.title} (${s.file})`, "");
+        s.items.forEach(i => {
+          lines.push(`- [${state[i.id] ? "x" : " "}] [${i.loc}](${PDF}#page=${i.page}) · [${shortName(i.path, i.line)}](${i.path}#L${i.line}) — "${i.quote}" — ${i.note} **Action:** ${i.action}`);
+        });
+        lines.push("");
+      });
+      await navigator.clipboard.writeText(lines.join("\n"));
+      const btn = document.getElementById("copyMdBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Markdown", 1500);
+    });
+
+    render();
+  </script>
+</body>
+</html>
