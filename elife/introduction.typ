@@ -1,5 +1,7 @@
 = Introduction
 /*JSM - needs stronger/broader starting sentence */
+[The ability to record movement is necessary to our ability to study, understand, and express it] 
+
 Motion capture provides detailed quantitative measurements of human movement, but deploying it beyond specialized laboratories remains difficult. Technologies introduced into clinical practice or real-world environments must balance measurement detail with accessibility, ease of use, and cost @kerrAdoptionStrokeRehabilitation2018 @buckleyRoleMovementAnalysis2019. 
 For example, while marker-based motion capture (often considered a gold-standard in measurement analysis) can support detailed biomechanical analyses in a laboratory setting @delpOpenSimOpensourceSoftware2007, its cost, hardware, and technical expertise requirements limit translation into widespread use @sinclairInfluenceTesterExperience2014 @camomillaHumanMovementAnalysis2017 . A gap therefore remains between the detailed kinematics available in a motion analysis laboratory and the movement information that can be feasibly collected in clinical and real-world settings @weiMotionTrackingDaily2024.
 
