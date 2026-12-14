@@ -179,4 +179,4 @@ To evaluate global differences in reconstructed body size, we examined the unifo
   in reconstructed size.],)
  <fig-scaling>
 
-[*PLACEHOLDER: Maybe a video of all 3 fmc skeletons in their original alignment conditions? makes it very obvious where ViTPose is scaled larger*] #jsm[Yes, needs visualization - also should arguably come *first* as it is necessary for the other numbers (keypoints, angles, gait parameters ? )]
+[*PLACEHOLDER: Maybe a video of all 3 fmc skeletons in their original alignment conditions? makes it very obvious where ViTPose is scaled larger*] #jsm[Yes, needs visualization - also scaling stuff should arguably come *first* as it is necessary for the other numbers (keypoints, angles, gait parameters ? )]
