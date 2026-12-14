@@ -125,12 +125,13 @@ All three pose estimation backends were executed within FreeMoCap through the `S
       refine_face_landmarks=True,  
   )
   ```
-    The MediaPipe configuration applies temporal smoothing when `smooth_landmarks = True`. A One-Euro filter is applied to the output landmarks, whereas RTMPose and ViTPose were run per-frame with no temporal filtering. The One-Euro parameters are internal to the MediaPipe graph; setting either `static_image_mode = True`or `smooth_landmarks = False` disables the filter. These configurations are summarized in the table below.
+  #pdfnote[p. 45: "Ref above" underlined — cross-reference this MediaPipe preset/Appendix 3 from the main text]
+    The MediaPipe configuration applies temporal smoothing when `smooth_landmarks = True`. A One-Euro filter is applied to the output landmarks, whereas RTMPose and ViTPose were run per-frame with no temporal filtering. The One-Euro parameters are internal to the MediaPipe graph; setting either `static_image_mode = True`or #pdfnote[p. 45: Bonus typo — missing space in "Trueor", add space before "or"] `smooth_landmarks = False` disables the filter. These configurations are summarized in the table below.
 
 
   #appendix-table(
     key: "tracker-config",
-    caption: [Pose-estimation backend configurations. Detectors, keypoint formats, temporal processing; these differences bear on the agreement and signal-quality results reported in the main text.],
+    caption: [Pose-estimation backend configurations. Detectors, keypoint formats, temporal processing; these differences bear on the agreement and signal-quality results reported in the main text. #pdfnote[p. 46: Red arc on left "Ugly & unclear" — reformat table (fix stretched full-justification in cells, column widths, hyphenation, labels)]],
   )[
     #table(
       columns: (1.15fr, 1fr, 1fr, 1fr),

@@ -1,3 +1,5 @@
+#import "../../elife.typ": *
+
 #figure(
   {
     set text(size: 9pt)
@@ -79,5 +81,5 @@
       table.hline(stroke: 1pt),
     )
   },
-  caption: [Joint angle RMSE (°) by speed. Values represent mean ± SD across trials compared to Qualisys.],
+  caption: [Joint angle RMSE (°) by speed. Values represent mean ± SD across trials compared to Qualisys. #pdfnote[p. 6: "Ankle Dorsi/Plantar" circled/boxed — fix awkward two-line wrap]],
 ) <tbl-joint-angle-rmse>

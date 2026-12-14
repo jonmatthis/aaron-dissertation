@@ -21,6 +21,11 @@
 //  the published two-column look, so there is nothing to gain by matching it.
 // =============================================================================
 
+#let show-notes = true // flip to false to hide all notes before submitting
+
+#let jsm(body) = if show-notes {
+  highlight(fill: green.lighten(50%), radius: 2pt)[\[*JSM:* #body\]]
+}
 
 // ---- appendix counters ------------------------------------------------------
 #let _appendix-c = counter("elife-appendix")
@@ -373,6 +378,17 @@
   }
 }
 
+
+// ---- inline review notes (flip show-notes to false before submitting) -------
+#let show-notes = true
+
+#let jsm(body) = if show-notes {
+  highlight(fill: rgb("#fff3a8"), radius: 2pt)[\[*JSM:* #body\]]
+}
+
+#let pdfnote(body) = if show-notes {
+  highlight(fill: rgb("#ffd6e7"), radius: 2pt)[\[*PDF Note:* #body\]]
+}
 
 // ---- placeholder box so the template compiles without real image files ------
 #let placeholder(h: 5cm, label: "figure") = rect(
