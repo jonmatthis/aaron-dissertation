@@ -1,7 +1,7 @@
 # Manuscript Revision Synthesis & JSM Note Cross-Reference
 
 > [!NOTE]
-> This document organizes JSM's verbal brain dump into a coherent revision framework and cross-references it against all inline `#jsm[...]` and `#pdfnote[...]` annotations across `elife/*.typ` and [pdf_edit_checklist.md](old/pdf_edit_checklist.md).
+> This document organizes JSM's verbal brain dump into a coherent revision framework and cross-references it against all inline `#jsm[...]` and `#pdfnote[...]` annotations across `elife/*.typ`.
 >
 > **Full transcript:** The complete verbatim transcript of the brain dump is preserved at the bottom of this document under [Full Brain-Dump Transcript](#full-brain-dump-transcript).
 
